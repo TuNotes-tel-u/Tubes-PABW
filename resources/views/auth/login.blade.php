@@ -25,7 +25,7 @@
             @csrf
 
             <div class="login-form__header">
-                <h2>Masuk</h2>
+                <h2>Login</h2>
                 <p>Selamat datang kembali di TuNotes</p>
             </div>
 
