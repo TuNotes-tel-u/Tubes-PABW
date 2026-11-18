@@ -14,16 +14,6 @@ use Illuminate\Validation\Rule;
 
 class NoteController extends Controller
 {
-    /**
-     * GET /api/notes
-     *
-     * Query string yang didukung:
-     * - ?category=Kuliah  -> filter kategori
-     * - ?search=algo      -> cari title / file_name / course_name / lecturer_name
-     * - ?mine=1           -> hanya catatan milik user (butuh login atau ?user_id=)
-     * - ?is_public=1|0    -> filter berdasarkan status publik
-     * - ?sort=newest|popular|rating
-     */
     public function index(Request $request): JsonResponse
     {
         $query = Note::query()->active();
@@ -77,7 +67,6 @@ class NoteController extends Controller
 
     /**
      * GET /api/notes/{id}
-     * Route Model Binding: ID yang tidak ada otomatis menjadi 404 JSON.
      */
     public function show(Note $note): JsonResponse
     {
@@ -97,10 +86,6 @@ class NoteController extends Controller
 
     /**
      * POST /api/notes
-     *
-     * Mendukung dua bentuk request:
-     * 1. multipart/form-data dengan field "file" (dipakai halaman Upload Notes)
-     * 2. application/json dengan file_path/file_name/file_size/file_type
      */
     public function store(Request $request): JsonResponse
     {
@@ -143,8 +128,6 @@ class NoteController extends Controller
 
     /**
      * PUT/PATCH /api/notes/{id}
-     * Semua field memakai "sometimes" sehingga PATCH parsial aman dan
-     * field lain tidak ikut kosong.
      */
     public function update(Request $request, Note $note): JsonResponse
     {
@@ -169,10 +152,7 @@ class NoteController extends Controller
         ], 200, [], JSON_UNESCAPED_SLASHES);
     }
 
-    /**
-     * DELETE /api/notes/{id}
-     * Hard delete: baris benar-benar hilang dari tabel notes.
-     */
+
     public function destroy(Note $note): Response
     {
         $userId = $note->user_id;
@@ -186,9 +166,6 @@ class NoteController extends Controller
         return response()->noContent();
     }
 
-    /**
-     * Aturan validasi bersama untuk store & update.
-     */
     private function rules(bool $partial = false): array
     {
         $required = $partial ? 'sometimes' : 'required';
@@ -205,7 +182,6 @@ class NoteController extends Controller
             'page_count' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'course_id' => ['sometimes', 'nullable', 'integer', 'exists:courses,id'],
 
-            // File upload langsung.
             'file' => [
                 'sometimes',
                 'file',
@@ -213,7 +189,6 @@ class NoteController extends Controller
                 'max:10240',
             ],
 
-            // Alternatif JSON ketika file sudah tersimpan di tempat lain.
             'file_path' => [$partial ? 'sometimes' : 'required_without:file', 'string', 'max:255'],
             'file_name' => [$partial ? 'sometimes' : 'required_without:file', 'string', 'max:255'],
             'file_size' => [$partial ? 'sometimes' : 'required_without:file', 'integer', 'min:1'],
@@ -224,11 +199,6 @@ class NoteController extends Controller
             ],
         ];
     }
-
-    /**
-     * Menyimpan file upload dan mengembalikan atribut file_* yang siap
-     * dimasukkan ke database. Jika tidak ada file, data JSON dipakai apa adanya.
-     */
     private function withFileData(Request $request, array $payload): array
     {
         $file = $request->file('file');
@@ -261,10 +231,6 @@ class NoteController extends Controller
             'file_type' => $extension,
         ]);
     }
-
-    /**
-     * Tags boleh dikirim sebagai array JSON atau string dipisah koma.
-     */
     private function normalizeTags(mixed $tags): ?array
     {
         if ($tags === null || $tags === '') {
@@ -279,13 +245,9 @@ class NoteController extends Controller
 
         return $tags === [] ? null : $tags;
     }
-
-    /**
-     * Simpan kategori non-default agar tetap muncul di dropdown pengguna.
-     */
     private function rememberCategory(int $userId, ?string $category): void
     {
-        if ($category && ! in_array($category, Note::DEFAULT_CATEGORIES, true)) {
+        if ($category) {
             Category::firstOrCreate([
                 'user_id' => $userId,
                 'name' => $category,

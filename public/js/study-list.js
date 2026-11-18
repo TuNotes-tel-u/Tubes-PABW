@@ -193,10 +193,14 @@
     };
   }
 
-  async function run(action) {
+  async function run(action, successMessage, successType) {
     try {
       await action();
       await load();
+
+      if (successMessage && typeof showToast === 'function') {
+        showToast(successMessage, { type: successType || 'success' });
+      }
     } catch (error) {
       await showAlertModal({ type: 'error', title: 'Gagal', message: error.message });
     }
@@ -213,9 +217,10 @@
       submitLabel: 'Tambah Semester',
     });
     if (!data) return;
+    const semesterName = String(data.nama || '').trim();
     await run(function () {
-      return request('/semesters', 'POST', { nama: String(data.nama || '').trim() });
-    });
+      return request('/semesters', 'POST', { nama: semesterName });
+    }, 'Semester "' + semesterName + '" berhasil ditambahkan.');
   });
 
   filter.addEventListener('change', render);
@@ -230,9 +235,10 @@
         submitLabel: 'Tambah',
       });
       if (!data) return;
+      const newName = String(data.name || '').trim();
       await run(function () {
         return request('/study-list', 'POST', payload(data, addCard.dataset.semesterId));
-      });
+      }, 'Mata kuliah "' + newName + '" berhasil ditambahkan.');
       return;
     }
 
@@ -250,9 +256,10 @@
         submitLabel: 'Simpan',
       });
       if (!data) return;
+      const updatedName = String(data.name || '').trim();
       await run(function () {
         return request('/study-list/' + id, 'PATCH', payload(data, data.semester_id));
-      });
+      }, 'Mata kuliah "' + updatedName + '" berhasil diperbarui.');
       return;
     }
 
@@ -263,7 +270,8 @@
       danger: true,
     });
     if (!ok) return;
-    await run(function () { return request('/study-list/' + id, 'DELETE'); });
+    await run(function () { return request('/study-list/' + id, 'DELETE'); },
+      'Mata kuliah "' + course.name + '" berhasil dihapus.', 'danger');
   });
 
   function setText(id, value) {

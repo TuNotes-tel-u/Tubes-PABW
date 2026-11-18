@@ -115,6 +115,9 @@
 
         try {
             await window.TuNotesAPI.store(data);
+            if (window.TuNotesFlash) {
+                window.TuNotesFlash.set('Catatan "' + courseName + '" berhasil diunggah.', 'success');
+            }
             window.location.href = window.TUNOTES.notesUrl;
         } catch (error) {
             window.TuNotesErrors.show(errorBox, error);

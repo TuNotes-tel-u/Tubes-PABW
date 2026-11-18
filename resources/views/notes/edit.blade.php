@@ -21,24 +21,6 @@
                 </a>
                 <h1 class="header-title">Update Notes</h1>
             </div>
-
-            <div class="header-right">
-                <div class="notif-icons">
-                    <button class="icon-btn">
-                        <i class="fa-regular fa-bell"></i>
-                        <span class="badge" data-notif-badge>3</span>
-                    </button>
-                    <button class="icon-btn">
-                        <i class="fa-regular fa-envelope"></i>
-                        <span class="badge" data-message-badge>2</span>
-                    </button>
-                </div>
-                <div class="user-profile">
-                    <img src="{{ Auth::user()->avatar_url ? asset(Auth::user()->avatar_url) : asset('images/user1.png') }}" alt="" class="avatar" data-user-avatar>
-                    <span class="user-name" data-user-name>{{ Auth::user()->name }}</span>
-                    <i class="fa-solid fa-chevron-down"></i>
-                </div>
-            </div>
         </div>
     </header>
 
@@ -141,6 +123,7 @@
         };
     </script>
     <script src="{{ asset('js/api.js') }}"></script>
+    <script src="{{ asset('js/study-modal.js') }}"></script>
     <script src="{{ asset('js/user-header.js') }}"></script>
     <script src="{{ asset('js/update-notes.js') }}"></script>
 </body>

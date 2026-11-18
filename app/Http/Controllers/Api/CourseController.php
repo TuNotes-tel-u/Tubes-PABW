@@ -11,14 +11,21 @@ use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
+    // Semua query Study List dibatasi ke pemiliknya (route sudah dilindungi auth:sanctum)
+    private function coursesQuery()
+    {
+        return Course::where('user_id', auth()->id());
+    }
+
     // GET /api/study-list?semester_id=1&q=web&per_page=100
     public function index(Request $request): JsonResponse
     {
         // per_page opsional (default 10, maksimal 100) untuk halaman Study List
         $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
 
-        $courses = Course::query()
-            ->withCount('notes')
+        $courses = $this->coursesQuery()
+            // Jumlah catatan hanya milik user ini supaya data user lain tidak ikut terhitung
+            ->withCount(['notes' => fn ($query) => $query->where('user_id', auth()->id())])
             ->when($request->filled('semester_id'), function ($query) use ($request) {
                 $query->where('semester_id', $request->semester_id);
             })
@@ -39,21 +46,23 @@ class CourseController extends Controller
     {
         $validated = $request->validate($this->rules(), $this->messages());
 
-        $course = Course::create($validated);
+        $course = Course::create($validated + ['user_id' => auth()->id()]);
 
         return response()->json($course, 201)
             ->header('Location', route('study-list.show', $course));
     }
 
     // GET /api/study-list/{course}
-    public function show(Course $course): JsonResponse
+    public function show($id): JsonResponse
     {
-        return response()->json($course);
+        return response()->json($this->coursesQuery()->findOrFail($id));
     }
 
     // PUT/PATCH /api/study-list/{course} (boleh kirim sebagian field)
-    public function update(Request $request, Course $course): JsonResponse
+    public function update(Request $request, $id): JsonResponse
     {
+        $course = $this->coursesQuery()->findOrFail($id);
+
         $validated = $request->validate($this->rules($course), $this->messages());
 
         $course->update($validated);
@@ -62,9 +71,9 @@ class CourseController extends Controller
     }
 
     // DELETE /api/study-list/{course} -> 204 No Content
-    public function destroy(Course $course): Response
+    public function destroy($id): Response
     {
-        $course->delete();
+        $this->coursesQuery()->findOrFail($id)->delete();
 
         return response()->noContent();
     }
@@ -75,12 +84,20 @@ class CourseController extends Controller
         $wajib = $course ? 'sometimes' : 'required';
 
         return [
-            'semester_id' => [$wajib, 'integer', 'exists:semesters,id'],
+            'semester_id' => [
+                $wajib,
+                'integer',
+                // Semester harus milik user yang login, bukan milik user lain
+                Rule::exists('semesters', 'id')->where('user_id', auth()->id()),
+            ],
             'code' => [
                 $wajib,
                 'string',
                 'max:30',
-                Rule::unique('courses', 'code')->ignore($course?->id),
+                // Kode unik per user, bukan global
+                Rule::unique('courses', 'code')
+                    ->where('user_id', auth()->id())
+                    ->ignore($course?->id),
             ],
             'name' => [$wajib, 'string', 'max:120'],
             'lecturer_name' => ['nullable', 'string', 'max:120'],

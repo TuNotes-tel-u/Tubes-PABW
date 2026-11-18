@@ -60,68 +60,23 @@
             <table class="notes-table">
                 <thead>
                     <tr>
-                        <th class="th-doc" style="width: 35%;">Document Title</th>
-                        <th class="th-lecturer" style="width: 20%;">Lecturer</th>
-                        <th class="th-date" style="width: 15%;">Upload Date</th>
-                        <th class="th-actions" style="width: 30%;">Actions</th>
+                        <th class="th-doc" style="width: 30%;">Document Title</th>
+                        <th class="th-course" style="width: 15%;">Course Name</th>
+                        <th class="th-lecturer" style="width: 18%;">Lecturer</th>
+                        <th class="th-date" style="width: 12%;">Upload Date</th>
+                        <th class="th-actions" style="width: 25%;">Actions</th>
                     </tr>
                 </thead>
                 <tbody id="notesTableBody">
-                    @forelse ($notes as $note)
-                        @php
-                            $iconClass = match ($note->file_type) {
-                                'pdf' => 'icon-pdf',
-                                'doc', 'docx' => 'icon-word',
-                                'ppt', 'pptx' => 'icon-ppt',
-                                default => 'icon-excel',
-                            };
-                        @endphp
-                        <tr data-note-id="{{ $note->id }}"
-                            data-search="{{ strtolower($note->display_title . ' ' . $note->file_name . ' ' . $note->course_name . ' ' . $note->lecturer_name) }}">
-                            <td>
-                                <div class="doc-info">
-                                    <div class="file-icon {{ $iconClass }}">
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                            <polyline points="14 2 14 8 20 8"></polyline>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <div class="doc-name">{{ $note->display_title }}</div>
-                                        <div class="doc-file">{{ $note->file_name }} • {{ number_format($note->file_size / 1024, 0) }} KB</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="lecturer-info">
-                                    <img src="{{ asset('images/user1.png') }}" alt="" class="avatar">
-                                    <span class="lecturer-name">{{ $note->lecturer_name ?: '-' }}</span>
-                                </div>
-                            </td>
-                            <td><span class="text-date">{{ $note->created_at?->format('d M Y') }}</span></td>
-                            <td>
-                                <div class="action-buttons">
-                                    <a href="{{ route('notes.edit', $note) }}" class="btn-action btn-update">Update</a>
-                                    @if ($note->file_path)
-                                        <a href="{{ asset(ltrim($note->file_path, '/')) }}" target="_blank" class="btn-action btn-download">View</a>
-                                    @endif
-                                    <button type="button" class="btn-action btn-delete" data-delete-note="{{ $note->id }}">Delete</button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" style="text-align:center; color:#6b7280; padding:32px;">
-                                Belum ada catatan pada kategori {{ $category }}.
-                            </td>
-                        </tr>
-                    @endforelse
+                    <tr>
+                        <td colspan="5" class="table-state">Memuat catatan...</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
 
         <div class="pagination-wrapper">
-            <span class="showing-text" id="showingText">Menampilkan {{ $notes->count() }} catatan</span>
+            <span class="showing-text" id="showingText">Memuat catatan...</span>
             <div class="pagination-controls">
                 <button class="page-btn prev">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -133,7 +88,11 @@
             </div>
         </div>
     </div>
+    <script>
+        window.TUNOTES = { category: @json($category) };
+    </script>
     <script src="{{ asset('js/api.js') }}"></script>
+    <script src="{{ asset('js/study-modal.js') }}"></script>
     <script src="{{ asset('js/detail-my-notes.js') }}"></script>
 </body>
 </html>

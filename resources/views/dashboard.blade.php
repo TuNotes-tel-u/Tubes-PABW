@@ -21,9 +21,9 @@
             <img src="{{ asset('images/Logo-Tunotes.png') }}" alt="TuNotes Icon">
         </a>
 
-        <form class="search-bar" action="{{ route('dashboard') }}" method="GET">
+        <form class="search-bar" id="dashboardSearchForm">
             <i class="ai-search"></i>
-            <input type="search" name="query" value="{{ request('query') }}"
+            <input type="search" id="dashboardSearch" name="query"
                 placeholder="Cari catatan, mata kuliah, atau dosen...">
         </form>
 
@@ -118,36 +118,15 @@
                 <p>Siap belajar lebih cerdas hari ini?</p>
             </section>
             <nav class="content-tabs">
-                <button class="tab-btn {{ request('sort', 'newest') === 'newest' ? 'active' : '' }}" data-sort="newest">Terbaru</button>
-                <button class="tab-btn {{ request('sort') === 'popular' ? 'active' : '' }}" data-sort="popular">Populer</button>
-                <button class="tab-btn {{ request('sort') === 'rating' ? 'active' : '' }}" data-sort="rating">Rekomendasi AI</button>
+                <button class="tab-btn active" data-sort="newest">Terbaru</button>
+                <button class="tab-btn" data-sort="popular">Populer</button>
+                <button class="tab-btn" data-sort="rating">Rekomendasi AI</button>
             </nav>
         </div>
         <div class="notes-grid" id="notesGrid">
-            @forelse ($notes as $note)
-                <article class="note-card">
-                    <div class="card-header">
-                        <div class="card-icon"><i class="ai-file"></i></div>
-                        <button class="like-btn" type="button" aria-label="Favorit"><i class="ai-heart"></i></button>
-                    </div>
-                    <div class="card-body">
-                        <a href="{{ route('notes.category', $note->category ?: 'TuNotes') }}">
-                            <h3>{{ $note->display_title }}</h3>
-                        </a>
-                        <p>{{ $note->course_name }}</p>
-                        <p>{{ $note->lecturer_name ?: 'Dosen tidak diketahui' }}</p>
-                    </div>
-                    <div class="card-footer">
-                        <span class="badge-{{ $note->file_type }}">{{ strtoupper($note->file_type) }}</span>
-                        <span class="meta-item"><i class="ai-star-fill"></i>{{ $note->avg_rating }}</span>
-                        <span class="meta-date">{{ $note->created_at?->format('d M Y') }}</span>
-                    </div>
-                </article>
-            @empty
-                <p class="empty-state" style="grid-column: 1 / -1; color:#6b7280;">
-                    Belum ada catatan publik. Yuk upload catatan pertamamu!
-                </p>
-            @endforelse
+            <p class="empty-state" style="grid-column: 1 / -1; color:#6b7280;">
+                Memuat catatan...
+            </p>
         </div>
     </main>
 
@@ -168,7 +147,6 @@
     <script>
         window.TUNOTES = {
             user: @json(['name' => Auth::user()->name, 'avatar' => Auth::user()->avatar_url ? asset(Auth::user()->avatar_url) : asset('images/user1.png')]),
-            notesCount: {{ $notes->count() }},
         };
     </script>
     <script src="{{ asset('js/api.js') }}"></script>

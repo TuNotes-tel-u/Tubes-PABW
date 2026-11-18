@@ -74,6 +74,9 @@
 
         try {
             await window.TuNotesAPI.update(form.dataset.noteId, data);
+            if (window.TuNotesFlash) {
+                window.TuNotesFlash.set('Catatan "' + courseName + '" berhasil diperbarui.', 'success');
+            }
             window.location.href = form.dataset.cancelUrl;
         } catch (error) {
             window.TuNotesErrors.show(errorBox, error);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,11 +10,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // Mata kuliah (tabel courses). Dipakai notes (course_id) dan Study List.
 class Course extends Model
 {
-    protected $fillable = ['semester_id', 'code', 'name', 'lecturer_name', 'sks'];
+    protected $fillable = ['user_id', 'semester_id', 'code', 'name', 'lecturer_name', 'sks'];
 
     protected $casts = [
         'sks' => 'integer',
     ];
+
+    // Pemilik mata kuliah (Study List bersifat privat)
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function scopeOwnedBy(Builder $query, int $userId): Builder
+    {
+        return $query->where('user_id', $userId);
+    }
 
     public function semester(): BelongsTo
     {

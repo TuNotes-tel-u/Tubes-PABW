@@ -10,8 +10,16 @@ class CourseSeeder extends Seeder
 {
     public function run(): void
     {
-        // pakai semester pertama yang ada di tabel semesters
-        $semesterId = DB::table('semesters')->value('id');
+        // Study List privat: data contoh diberikan ke user pertama.
+        $userId = DB::table('users')->orderBy('id')->value('id');
+
+        if (! $userId) {
+            $this->command?->warn('Tabel users masih kosong. Buat user dulu, lalu jalankan ulang seeder ini.');
+            return;
+        }
+
+        // pakai semester pertama milik user tersebut
+        $semesterId = DB::table('semesters')->where('user_id', $userId)->value('id');
 
         if (! $semesterId) {
             $this->command?->warn('Tabel semesters masih kosong. Isi dulu, lalu jalankan ulang seeder ini.');
@@ -27,7 +35,10 @@ class CourseSeeder extends Seeder
 
         foreach ($data as $row) {
             // firstOrCreate supaya seeder aman dijalankan lebih dari sekali
-            Course::firstOrCreate(['code' => $row['code']], $row + ['semester_id' => $semesterId]);
+            Course::firstOrCreate(
+                ['user_id' => $userId, 'code' => $row['code']],
+                $row + ['semester_id' => $semesterId, 'user_id' => $userId]
+            );
         }
     }
 }

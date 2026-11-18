@@ -398,3 +398,64 @@ select {
   margin-top: auto;
   text-align: right;
 }
+
+/* --- Kartu kategori (satu kartu per kategori) --- */
+.category-card {
+  position: relative;
+}
+
+.note-card__link {
+  display: block;
+  height: 160px;
+}
+
+.category-card .note-card__image {
+  display: block;
+  height: 160px;
+  background-color: #e2e8f0;
+}
+
+.category-card__actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15);
+}
+
+.category-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.category-card__action--edit:hover {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.category-card__action--delete:hover {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.notes-empty {
+  grid-column: 1 / -1;
+  padding: 24px 0;
+  color: #6b7280;
+  font-size: 14px;
+}

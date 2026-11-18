@@ -194,6 +194,7 @@
         };
     </script>
     <script src="{{ asset('js/api.js') }}"></script>
+    <script src="{{ asset('js/study-modal.js') }}"></script>
     <script src="{{ asset('js/user-header.js') }}"></script>
     <script src="{{ asset('js/upload-notes.js') }}"></script>
 </body>

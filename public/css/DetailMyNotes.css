@@ -156,6 +156,9 @@ body {
 .th-doc {
   background-color: #e0f2fe;
 } /* Biru Muda */
+.th-course {
+  background-color: #fef9c3;
+} /* Kuning Muda */
 .th-lecturer {
   background-color: #dcfce7;
 } /* Hijau Muda */
@@ -242,6 +245,12 @@ body {
   font-weight: 500;
 }
 
+.course-name {
+  font-size: 14px;
+  color: #374151;
+  font-weight: 500;
+}
+
 .text-date {
   font-size: 14px;
   color: #6b7280;
@@ -293,6 +302,12 @@ body {
 .showing-text {
   font-size: 14px;
   color: #6b7280;
+}
+
+.table-state {
+  text-align: center;
+  color: #6b7280;
+  padding: 32px;
 }
 
 .pagination-controls {

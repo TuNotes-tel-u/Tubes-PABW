@@ -92,6 +92,38 @@
         destroy: function (id) {
             return request('/notes/' + id, { method: 'DELETE' });
         },
+
+        // Kategori My Notes
+        getCategories: function () {
+            return request('/categories', { method: 'GET' });
+        },
+
+        storeCategory: function (formData) {
+            return request('/categories', { method: 'POST', body: formData });
+        },
+
+        updateCategory: function (id, formData) {
+            formData.append('_method', 'PUT');
+
+            return request('/categories/' + id, { method: 'POST', body: formData });
+        },
+
+        destroyCategory: function (id) {
+            return request('/categories/' + id, { method: 'DELETE' });
+        },
+
+        // Notes Read (reading board)
+        storeReading: function (payload) {
+            return request('/readings', { method: 'POST', body: JSON.stringify(payload) });
+        },
+
+        updateReading: function (id, payload) {
+            return request('/readings/' + id, { method: 'PUT', body: JSON.stringify(payload) });
+        },
+
+        destroyReading: function (id) {
+            return request('/readings/' + id, { method: 'DELETE' });
+        },
     };
 
     window.TuNotesErrors = {
