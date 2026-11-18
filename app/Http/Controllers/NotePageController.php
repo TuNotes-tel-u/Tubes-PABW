@@ -9,9 +9,6 @@ use Illuminate\View\View;
 
 class NotePageController extends Controller
 {
-    /**
-     * Halaman Upload Notes.
-     */
     public function create(): View
     {
         return view('notes.upload', [
@@ -19,9 +16,7 @@ class NotePageController extends Controller
         ]);
     }
 
-    /**
-     * Halaman Update Notes.
-     */
+
     public function edit(Note $note): View
     {
         abort_unless($note->user_id === Auth::id(), 403);
