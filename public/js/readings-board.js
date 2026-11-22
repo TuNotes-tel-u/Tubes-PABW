@@ -326,13 +326,18 @@
                 ],
             },
             {
-                name: 'progress',
+                // Preview read-only yang ikut berubah saat status diganti.
+                name: 'progress_preview',
                 label: 'Progress (%)',
-                type: 'range',
-                min: 0,
-                max: 100,
-                step: 5,
-                value: reading ? Math.max(0, Math.min(100, Number(reading.progress) || 0)) : 0,
+                type: 'static',
+                source: 'status',
+                map: {
+                    'Not Started': '0%',
+                    'In Progress': '50%',
+                    'Completed': '100%',
+                },
+                text: '0%',
+                hint: 'Terisi otomatis dari Status Belajar.',
             },
             {
                 name: 'target_date',
@@ -373,10 +378,10 @@
             return;
         }
 
+        // Progress tidak dikirim: server menghitungnya otomatis dari status belajar.
         const payload = {
             note_title: noteTitle,
             status: String(data.status || 'Not Started'),
-            progress: Math.max(0, Math.min(100, Number(data.progress) || 0)),
             target_date: String(data.target_date),
         };
 

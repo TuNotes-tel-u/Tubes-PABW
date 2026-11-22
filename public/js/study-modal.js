@@ -157,6 +157,14 @@
         + ' min="' + esc(min) + '" max="' + esc(max) + '" step="' + esc(step) + '"'
         + ' value="' + esc(rangeValue) + '"></div>';
     }
+    if (field.type === 'static') {
+      return '<div class="modal-field">'
+        + (field.label ? '<label>' + esc(field.label) + '</label>' : '')
+        + '<p class="modal-range-value modal-static-value" data-static-value="' + esc(field.name) + '">'
+        + esc(field.text || '') + '</p>'
+        + (field.hint ? '<p class="modal-hint">' + esc(field.hint) + '</p>' : '')
+        + '</div>';
+    }
     if (field.type === 'checkbox') {
       return '<div class="modal-field modal-field-check">'
         + '<input type="checkbox" id="' + id + '" name="' + esc(field.name) + '"' + (field.value ? ' checked' : '') + '>'
@@ -255,6 +263,23 @@
         function sync() { if (output) output.textContent = input.value; }
         input.addEventListener('input', sync);
         sync();
+      });
+
+      // Field statis yang bergantung pada field lain (mis. progress dari status)
+      form.querySelectorAll('[data-static-value]').forEach(function (output) {
+        const field = fields.find(function (f) { return f.name === output.getAttribute('data-static-value'); });
+        if (!field || !field.source) return;
+        const source = form.elements[field.source];
+        if (!source) return;
+        function syncStatic() {
+          const map = field.map || {};
+          output.textContent = Object.prototype.hasOwnProperty.call(map, source.value)
+            ? map[source.value]
+            : (field.text || '');
+        }
+        source.addEventListener('change', syncStatic);
+        source.addEventListener('input', syncStatic);
+        syncStatic();
       });
 
       // Focus first input

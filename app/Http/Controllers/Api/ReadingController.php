@@ -96,7 +96,8 @@ class ReadingController extends Controller
         $validated = $request->validate([
             'note_title' => 'required|string|max:255',
             'status' => 'required|string',
-            'progress' => 'required|integer|min:0|max:100',
+            // Progress tidak wajib dikirim: nilainya dihitung otomatis dari status.
+            'progress' => 'sometimes|integer|min:0|max:100',
             'target_date' => 'required|date',
         ]);
 
@@ -122,7 +123,8 @@ class ReadingController extends Controller
         $validated = $request->validate([
             'note_title' => 'sometimes|required|string|max:255',
             'status' => 'sometimes|required|string',
-            'progress' => 'sometimes|required|integer|min:0|max:100',
+            // Progress tidak wajib dikirim: nilainya dihitung otomatis dari status.
+            'progress' => 'sometimes|integer|min:0|max:100',
             'target_date' => 'sometimes|required|date',
         ]);
 
