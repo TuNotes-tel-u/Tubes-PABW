@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\ForceJsonResponse;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -22,6 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Semua response /api/* dipaksa JSON (termasuk error validasi)
         $middleware->api(prepend: [
             ForceJsonResponse::class,
+        ]);
+
+        // Middleware khusus fitur Admin (cek role admin / super_admin)
+        $middleware->alias([
+            'admin' => EnsureUserIsAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

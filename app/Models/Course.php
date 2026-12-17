@@ -10,10 +10,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // Mata kuliah (tabel courses). Dipakai notes (course_id) dan Study List.
 class Course extends Model
 {
-    protected $fillable = ['user_id', 'semester_id', 'code', 'name', 'lecturer_name', 'sks'];
+    protected $fillable = [
+        'user_id', 'semester_id', 'code', 'name', 'lecturer_name', 'sks',
+        'location', 'start_date', 'link', 'status',
+    ];
 
     protected $casts = [
         'sks' => 'integer',
+        'start_date' => 'date:Y-m-d',
     ];
 
     // Pemilik mata kuliah (Study List bersifat privat)
@@ -36,5 +40,11 @@ class Course extends Model
     public function notes(): HasMany
     {
         return $this->hasMany(Note::class);
+    }
+
+    // Isi detail mata kuliah (tab Notes dan Homework)
+    public function entries(): HasMany
+    {
+        return $this->hasMany(CourseEntry::class);
     }
 }

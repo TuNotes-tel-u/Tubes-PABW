@@ -55,7 +55,8 @@ class CourseController extends Controller
     // GET /api/study-list/{course}
     public function show($id): JsonResponse
     {
-        return response()->json($this->coursesQuery()->findOrFail($id));
+        // Nama semester ikut dikirim untuk halaman Detail Study List
+        return response()->json($this->coursesQuery()->with('semester:id,nama')->findOrFail($id));
     }
 
     // PUT/PATCH /api/study-list/{course} (boleh kirim sebagian field)
@@ -102,6 +103,11 @@ class CourseController extends Controller
             'name' => [$wajib, 'string', 'max:120'],
             'lecturer_name' => ['nullable', 'string', 'max:120'],
             'sks' => [$wajib, 'integer', 'between:1,6'],
+            // Info tambahan di halaman Detail Study List
+            'location' => ['nullable', 'string', 'max:120'],
+            'start_date' => ['nullable', 'date'],
+            'link' => ['nullable', 'url', 'max:255'],
+            'status' => ['sometimes', Rule::in(['active', 'completed'])],
         ];
     }
 
@@ -112,6 +118,8 @@ class CourseController extends Controller
             'code.unique' => 'Kode mata kuliah sudah dipakai.',
             'sks.between' => 'SKS harus antara 1 sampai 6.',
             'semester_id.exists' => 'Semester tidak ditemukan.',
+            'link.url' => 'Link harus berupa URL lengkap, contoh https://...',
+            'status.in' => 'Status harus active atau completed.',
         ];
     }
 }

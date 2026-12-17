@@ -28,6 +28,16 @@ Route::apiResource('study-list', \App\Http\Controllers\Api\CourseController::cla
     ->parameters(['study-list' => 'course'])
     ->middleware('auth:sanctum');
 
+// Detail Study List: catatan & tugas per mata kuliah (modul Naufal)
+Route::apiResource('study-list.entries', \App\Http\Controllers\Api\CourseEntryController::class)
+    ->parameters(['study-list' => 'course'])
+    ->middleware('auth:sanctum');
+
 Route::apiResource('semesters', \App\Http\Controllers\Api\SemesterController::class)
     ->only(['index', 'store'])
     ->middleware('auth:sanctum');
+
+// Admin: Manajemen Notifikasi (modul Naufal)
+Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::apiResource('notifications', \App\Http\Controllers\Api\Admin\NotificationController::class);
+});

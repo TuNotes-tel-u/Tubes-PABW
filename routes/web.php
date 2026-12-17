@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\NotePageController;
+use App\Models\Course;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -31,8 +32,20 @@ Route::middleware('auth')->group(function () {
     // Halaman Study List (modul Naufal)
     Route::view('/study-list', 'study-list.index')->name('study-list.page');
 
+    // Halaman Detail Study List: hanya pemilik mata kuliah, selain itu 404
+    Route::get('/study-list/{course}', function (string $course) {
+        $course = Course::where('user_id', auth()->id())->findOrFail($course);
+
+        return view('study-list.show', ['courseId' => $course->id]);
+    })->whereNumber('course')->name('study-list.detail');
+
     // Halaman Notes Read (modul Afifa)
     Route::view('/readings', 'readings.index')->name('readings.index');
+
+    // Halaman Admin: Manajemen Notifikasi (modul Naufal)
+    Route::view('/admin/notifications', 'admin.notifications')
+        ->middleware('admin')
+        ->name('admin.notifications.page');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

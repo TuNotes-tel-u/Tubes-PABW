@@ -7,7 +7,6 @@
   const container = document.getElementById('semestersContainer');
   const filter = document.getElementById('semesterFilter');
   const csrf = document.querySelector('meta[name="csrf-token"]');
-  const notesUrl = (window.STUDY_LIST && window.STUDY_LIST.notesUrl) || '#';
 
   let semesters = [];
   let courses = [];
@@ -157,7 +156,7 @@
       + '<h3 class="course-title">' + escapeHtml(c.name) + '</h3>'
       + '<p class="course-notes-count">' + (c.notes_count || 0) + ' catatan tersedia</p>'
       + (meta ? '<p class="course-meta">' + meta + '</p>' : '')
-      + '<a href="' + escapeHtml(notesUrl) + '" class="btn btn--outline">Lihat Catatan</a>'
+      + '<a href="/study-list/' + c.id + '" class="btn btn--outline">Lihat Detail</a>'
       + '</div>';
   }
 
