@@ -3,182 +3,88 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Reading;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ReadingController extends Controller
 {
-    // Kelompok status yang dipakai papan Notes Read
-    private const STATUS_GROUPS = [
-        'unread' => ['unread', 'belum dibaca', 'not started', 'todo'],
-        'learning' => ['in progress', 'sedang dipelajari', 'learning', 'reading'],
-        'done' => ['completed', 'selesai', 'done'],
-    ];
-
-    // Semua query reading dibatasi ke pemiliknya (route sudah dilindungi auth:sanctum)
-    private function readingsQuery()
+    // Helper validasi input Notes Read: dipakai ulang saat tambah (store) maupun ubah (update) catatan bacaan
+    // Jika $isUpdate = true, pakai 'sometimes|' agar user boleh mengupdate sebagian kolom saja (misal ganti statusnya saja)
+    private function rules(bool $isUpdate = false): array
     {
-        return Reading::where('user_id', auth()->id());
-    }
+        $prefix = $isUpdate ? 'sometimes|' : '';
 
-    // Menampilkan semua data reading
-    public function index()
-    {
-        $readings = $this->readingsQuery()->latest()->paginate(10);
-
-        return response()->json($readings, 200);
-    }
-
-    // Data papan Notes Read: pengelompokan kolom, statistik, dan rekomendasi
-    public function board()
-    {
-        $readings = $this->readingsQuery()->latest()->get();
-
-        $groups = [
-            'unread' => $readings->filter(fn (Reading $reading) => $this->inGroup($reading, 'unread'))->values(),
-            'learning' => $readings->filter(fn (Reading $reading) => $this->inGroup($reading, 'learning'))->values(),
-            'done' => $readings->filter(fn (Reading $reading) => $this->inGroup($reading, 'done'))->values(),
+        return [
+            'title' => $prefix . 'required|string|max:255',       // Judul catatan/materi yang mau dibaca
+            'author' => $prefix . 'nullable|string|max:255',      // Nama penulis/dosen/sumber materi (opsional)
+            'status' => $prefix . 'nullable|in:to_read,reading,completed', // Status papan Kanban: Belum Dibaca, Sedang Dipelajari, atau Selesai
+            'progress' => $prefix . 'nullable|integer|min:0|max:100',      // Persentase progres baca (0 - 100%)
+            'started_at' => $prefix . 'nullable|date',            // Tanggal mulai membaca (opsional)
+            'finished_at' => $prefix . 'nullable|date',           // Tanggal target selesai belajar
         ];
-
-        $weeklyTarget = $readings->filter(function (Reading $reading) {
-            if (!$reading->target_date) {
-                return false;
-            }
-
-            return Carbon::parse($reading->target_date)->betweenIncluded(
-                Carbon::now()->startOfWeek(),
-                Carbon::now()->endOfWeek()
-            );
-        })->count();
-
-        $recommendation = $groups['learning']->first() ?? $groups['unread']->first();
-        $recommendationGroup = $groups['learning']->contains($recommendation) ? 'learning' : 'unread';
-
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Papan Notes Read berhasil diambil',
-            'data' => [
-                'groups' => [
-                    'unread' => $groups['unread']->map(fn (Reading $reading) => $this->boardItem($reading, 'unread'))->all(),
-                    'learning' => $groups['learning']->map(fn (Reading $reading) => $this->boardItem($reading, 'learning'))->all(),
-                    'done' => $groups['done']->map(fn (Reading $reading) => $this->boardItem($reading, 'done'))->all(),
-                ],
-                'stats' => [
-                    'total' => $readings->count(),
-                    'completed' => $groups['done']->count(),
-                    'weekly_target' => $weeklyTarget,
-                ],
-                'recommendation' => $recommendation
-                    ? $this->boardItem($recommendation, $recommendationGroup)
-                    : null,
-            ],
-        ], 200, [], JSON_UNESCAPED_SLASHES);
     }
 
-    // Menampilkan satu data reading
-    public function show($id)
+    // [GET /api/readings] -> READ ALL: Mengambil daftar catatan bacaan milik user (bisa difilter per status, 10 data per halaman)
+    public function index(Request $request)
     {
-        $reading = $this->readingsQuery()->find($id);
+        $query = $request->user()->readings()->latest();
 
-        if (!$reading) {
-            return response()->json([
-                'message' => 'Reading tidak ditemukan'
-            ], 404);
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status'));
         }
 
-        return response()->json($reading, 200);
+        return response()->json([
+            'data' => $query->paginate(10),
+        ]);
     }
 
-    // Menambahkan data reading
+    // [GET /api/readings/board] -> READ BOARD: Mengelompokkan semua catatan bacaan ke 3 kolom papan Kanban
+    // Yaitu: 'to_read' (Belum Dibaca), 'reading' (Sedang Dipelajari), dan 'completed' (Selesai)
+    public function board(Request $request)
+    {
+        $items = $request->user()->readings()->latest()->get();
+
+        return response()->json([
+            'data' => [
+                'to_read' => $items->where('status', 'to_read')->values(),
+                'reading' => $items->where('status', 'reading')->values(),
+                'completed' => $items->where('status', 'completed')->values(),
+            ],
+        ]);
+    }
+
+    // [GET /api/readings/{id}] -> READ DETAIL: Mengambil 1 detail catatan bacaan milik user (otomatis 404 jika bukan milik user)
+    public function show(Request $request, $id)
+    {
+        $reading = $request->user()->readings()->findOrFail($id);
+
+        return response()->json(['data' => $reading]);
+    }
+
+    // [POST /api/readings] -> CREATE: Menambah catatan bacaan baru ke papan Notes Read milik user yang login
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'note_title' => 'required|string|max:255',
-            'status' => 'required|string',
-            // Progress tidak wajib dikirim: nilainya dihitung otomatis dari status.
-            'progress' => 'sometimes|integer|min:0|max:100',
-            'target_date' => 'required|date',
-        ]);
+        $data = $request->validate($this->rules());
+        $data['status'] = $data['status'] ?? 'to_read'; // Jika status tidak dipilih, otomatis masuk kolom 'Belum Dibaca'
 
-        $reading = Reading::create($validated + ['user_id' => auth()->id()]);
+        $reading = $request->user()->readings()->create($data);
 
-        return response()->json([
-            'message' => 'Reading berhasil ditambahkan',
-            'data' => $reading
-        ], 201);
+        return response()->json(['message' => 'Reading item created.', 'data' => $reading], 201);
     }
 
-    // Mengubah data reading
+    // [PATCH /api/readings/{id}] -> UPDATE: Memperbarui judul, target tanggal, atau memindahkan status kolom bacaan
     public function update(Request $request, $id)
     {
-        $reading = $this->readingsQuery()->find($id);
+        $reading = $request->user()->readings()->findOrFail($id);
+        $reading->update($request->validate($this->rules(true)));
 
-        if (!$reading) {
-            return response()->json([
-                'message' => 'Reading tidak ditemukan'
-            ], 404);
-        }
-
-        $validated = $request->validate([
-            'note_title' => 'sometimes|required|string|max:255',
-            'status' => 'sometimes|required|string',
-            // Progress tidak wajib dikirim: nilainya dihitung otomatis dari status.
-            'progress' => 'sometimes|integer|min:0|max:100',
-            'target_date' => 'sometimes|required|date',
-        ]);
-
-        $reading->update($validated);
-
-        return response()->json([
-            'message' => 'Reading berhasil diperbarui',
-            'data' => $reading
-        ], 200);
+        return response()->json(['message' => 'Reading item updated.', 'data' => $reading]);
     }
 
-    // Menghapus data reading
-    public function destroy($id)
+    // [DELETE /api/readings/{id}] -> DELETE: Menghapus catatan bacaan dari papan Notes Read
+    public function destroy(Request $request, $id)
     {
-        $reading = $this->readingsQuery()->find($id);
+        $request->user()->readings()->findOrFail($id)->delete();
 
-        if (!$reading) {
-            return response()->json([
-                'message' => 'Reading tidak ditemukan'
-            ], 404);
-        }
-
-        $reading->delete();
-
-        return response()->json([
-            'message' => 'Reading berhasil dihapus'
-        ], 200);
-    }
-
-    // Menentukan apakah sebuah reading masuk ke salah satu kolom papan
-    private function inGroup(Reading $reading, string $group): bool
-    {
-        if ($group === 'done' && (int) $reading->progress >= 100) {
-            return true;
-        }
-
-        $status = strtolower(trim((string) $reading->status));
-
-        return in_array($status, self::STATUS_GROUPS[$group], true);
-    }
-
-    // Bentuk data satu kartu untuk papan Notes Read
-    private function boardItem(Reading $reading, string $group): array
-    {
-        return [
-            'id' => $reading->id,
-            'note_title' => $reading->note_title,
-            'status' => $reading->status,
-            'progress' => (int) $reading->progress,
-            'target_date' => $reading->target_date
-                ? Carbon::parse($reading->target_date)->format('Y-m-d')
-                : null,
-            'updated_at' => $reading->updated_at?->format('Y-m-d'),
-            'group' => $group,
-        ];
+        return response()->json(['message' => 'Reading item deleted.']);
     }
 }
