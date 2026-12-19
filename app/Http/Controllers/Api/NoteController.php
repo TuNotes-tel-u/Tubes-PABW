@@ -68,9 +68,9 @@ class NoteController extends Controller
     /**
      * GET /api/notes/{id}
      */
-    public function show(Note $note): JsonResponse
+    public function show(Request $request, Note $note): JsonResponse
     {
-        if ($note->status !== 'active') {
+        if ($note->status !== 'active' || (! $note->is_public && $request->user()?->id !== $note->user_id)) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Catatan tidak ditemukan.',
@@ -131,6 +131,13 @@ class NoteController extends Controller
      */
     public function update(Request $request, Note $note): JsonResponse
     {
+        if ($request->user() && (int) $note->user_id !== (int) $request->user()->id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Catatan tidak ditemukan.',
+            ], 404, [], JSON_UNESCAPED_SLASHES);
+        }
+
         $validated = $request->validate($this->rules(true));
 
         unset($validated['user_id'], $validated['file']);
@@ -153,8 +160,15 @@ class NoteController extends Controller
     }
 
 
-    public function destroy(Note $note): Response
+    public function destroy(Request $request, Note $note): Response
     {
+        if ($request->user() && (int) $note->user_id !== (int) $request->user()->id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Catatan tidak ditemukan.',
+            ], 404, [], JSON_UNESCAPED_SLASHES);
+        }
+
         $userId = $note->user_id;
 
         $note->delete();

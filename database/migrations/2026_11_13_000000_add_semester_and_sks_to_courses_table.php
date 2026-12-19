@@ -9,10 +9,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('courses', function (Blueprint $table) {
-            $table->foreignId('semester_id')->nullable()->constrained('semesters')->nullOnDelete();
-            $table->unsignedTinyInteger('sks')->nullable();
-        });
+        // Kolom semester_id bisa sudah ada pada tabel courses database lama.
+        if (! Schema::hasColumn('courses', 'semester_id')) {
+            Schema::table('courses', function (Blueprint $table) {
+                $table->foreignId('semester_id')->nullable()->after('user_id')->constrained('semesters')->nullOnDelete();
+            });
+        }
+
+        if (! Schema::hasColumn('courses', 'sks')) {
+            Schema::table('courses', function (Blueprint $table) {
+                $table->unsignedTinyInteger('sks')->nullable()->after('name');
+            });
+        }
     }
 
     public function down(): void

@@ -13,78 +13,13 @@
     <script src="https://unpkg.com/akar-icons-fonts"></script>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
 </head>
 
-<body>
+<body class="page-readings">
     <div class="app-container">
         <!-- SIDEBAR -->
-        <aside class="sidebar">
-            <div class="sidebar__header">
-                <a href="{{ route('dashboard') }}" class="top-header__logo">
-                    <img src="{{ asset('images/Logo-Tunotes.png') }}" alt="TuNotes Icon">
-                </a>
-            </div>
-
-            <nav class="main-nav">
-                <ul class="nav-list">
-                    <li class="nav-item">
-                        <a href="{{ route('dashboard') }}" class="nav-link">
-                            <i class="ai-home-alt1"></i>
-                            <span>Home</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('notes.page') }}" class="nav-link">
-                            <i class="ai-file"></i>
-                            <span>My Notes</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('notes.page') }}" class="nav-link">
-                            <i class="ai-heart"></i>
-                            <span>Favorit</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('notes.upload') }}" class="nav-link">
-                            <i class="ai-cloud-upload"></i>
-                            <span>Upload Notes</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('notes.page') }}" class="nav-link">
-                            <i class="fi fi-rr-robot"></i>
-                            <span>Notes AI</span>
-                        </a>
-                    </li>
-                    <li class="nav-item active">
-                        <a href="{{ route('readings.index') }}" class="nav-link active">
-                            <i class="ai-folder"></i>
-                            <span>Notes Read</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('study-list.page') }}" class="nav-link">
-                            <i class="ai-schedule"></i>
-                            <span>Study List</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('dashboard') }}" class="nav-link">
-                            <i class="ai-person"></i>
-                            <span>Profil</span>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-
-            <div class="sidebar__footer">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn--logout"><i class="ai-sign-out"></i>Logout</button>
-                </form>
-            </div>
-        </aside>
+        @include('partials.sidebar')
 
         <!-- MAIN CONTENT -->
         <main class="main-content">
@@ -99,8 +34,9 @@
                     <button class="btn--icon" type="button" title="Notifikasi">
                         <i class="ai-bell"></i>
                     </button>
-                    <button class="btn--icon" type="button" title="Pesan">
+                    <button class="btn--icon" type="button" title="Pesan" aria-label="Pesan" data-guide-trigger>
                         <i class="ai-envelope"></i>
+                        <span class="badge" data-message-badge hidden></span>
                     </button>
                     <a href="{{ route('dashboard') }}" class="user-profile">
                         <img src="{{ asset('images/user1.png') }}" alt="" class="avatar">
@@ -195,6 +131,7 @@
     <script src="{{ asset('js/api.js') }}"></script>
     <script src="{{ asset('js/study-modal.js') }}"></script>
     <script src="{{ asset('js/readings-board.js') }}"></script>
+    @include('partials.user-guide')
 </body>
 
 </html>

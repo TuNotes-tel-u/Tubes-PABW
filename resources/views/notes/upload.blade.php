@@ -12,61 +12,12 @@
     <!-- Lucide Icons (Menggunakan CDN untuk ikon) -->
     <script src="https://unpkg.com/akar-icons-fonts"></script>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
+    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
 </head>
-<body class="upload-notes-page">
+<body class="upload-notes-page page-upload">
     <div class="app-container">
         <!-- 1. Sidebar / Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <a href="{{ route('dashboard') }}" class="top-header__logo">
-                 <img src="{{ asset('images/Logo-Tunotes.png') }}" alt="TuNotes Icon">
-                </a>
-            </div>
-
-            <nav class="sidebar-nav">
-                <a href="{{ route('dashboard') }}" class="nav-item">
-                    <i data-lucide="folder-dot" class="ai-home-alt1"></i>
-                    <span>Home</span>
-                </a>
-                <a href="{{ route('notes.page') }}" class="nav-item">
-                     <i data-lucide="folder-dot" class="ai-file"></i>
-                    <span>My Notes</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i data-lucide="folder-dot" class="ai-heart"></i>
-                    <span>Favorit</span>
-                </a>
-                <a href="{{ route('notes.upload') }}" class="nav-item nav-item-active">
-                    <i data-lucide="folder-dot" class="ai-cloud-upload"></i>
-                    <span>Upload Notes</span>
-                </a>
-                <a href="#" class="nav-item nav-item">
-                    <i data-lucide="folder-dot" class="fi fi-rr-robot"></i>
-                    <span>Notes AI</span>
-                </a>
-                <a href="{{ route('readings.index') }}" class="nav-item nav-item">
-                    <i data-lucide="folder-dot" class="ai-folder"></i>
-                    <span>Notes Read</span>
-                </a>
-                <a href="{{ route('study-list.page') }}" class="nav-item nav-item">
-                    <i data-lucide="folder-dot" class="ai-schedule"></i>
-                    <span>Study List</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i data-lucide="folder-dot" class="ai-person"></i>
-                    <span>Profil</span>
-                </a>
-            </nav>
-
-            <div class="logout">
-              <a href="{{ route('logout') }}" class="nav-logout"
-                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                <i class="ai-sign-out"></i>
-                <span>Logout</span>
-              </a>
-              <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">@csrf</form>
-            </div>
-        </aside>
+        @include('partials.sidebar')
 
         <!-- 2. Main Content Area (Header + Body) -->
         <main class="main-content-area">
@@ -85,9 +36,9 @@
                     <i class="ai-bell"></i>
                     <span class="badge" data-notif-badge>3</span>
                   </button>
-                  <button class="action-btn" aria-label="Pesan">
+                  <button class="action-btn" type="button" aria-label="Pesan" title="Pesan" data-guide-trigger>
                     <i class="ai-envelope"></i>
-                    <span class="badge" data-message-badge>2</span>
+                    <span class="badge" data-message-badge hidden></span>
                   </button>
                   <div class="user-menu">
                    <img src="{{ Auth::user()->avatar_url ? asset(Auth::user()->avatar_url) : asset('images/user1.png') }}" alt="" class="user-avatar" data-user-avatar>
@@ -197,5 +148,6 @@
     <script src="{{ asset('js/study-modal.js') }}"></script>
     <script src="{{ asset('js/user-header.js') }}"></script>
     <script src="{{ asset('js/upload-notes.js') }}"></script>
+    @include('partials.user-guide')
 </body>
 </html>

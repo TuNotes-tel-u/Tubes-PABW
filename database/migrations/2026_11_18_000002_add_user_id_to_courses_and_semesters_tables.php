@@ -11,29 +11,29 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('courses', function (Blueprint $table) {
-            $table->foreignId('user_id')
-                ->nullable()
-                ->after('id')
-                ->constrained()
-                ->cascadeOnDelete();
-        });
+        if (! Schema::hasColumn('courses', 'user_id')) {
+            Schema::table('courses', function (Blueprint $table) {
+                $table->unsignedInteger('user_id')->nullable()->after('id');
+                $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
+            });
+        }
 
-        Schema::table('semesters', function (Blueprint $table) {
-            $table->foreignId('user_id')
-                ->nullable()
-                ->after('id')
-                ->constrained()
-                ->cascadeOnDelete();
-        });
+        if (! Schema::hasColumn('semesters', 'user_id')) {
+            Schema::table('semesters', function (Blueprint $table) {
+                $table->unsignedInteger('user_id')->nullable()->after('id');
+                $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
+            });
+        }
 
         // Kode mata kuliah sebelumnya unik global; sekarang cukup unik per user
         // supaya dua user boleh punya kode yang sama.
         $this->dropGlobalCodeUnique();
 
-        Schema::table('courses', function (Blueprint $table) {
-            $table->unique(['user_id', 'code']);
-        });
+        if (! $this->hasUniqueIndexOn(['user_id', 'code'])) {
+            Schema::table('courses', function (Blueprint $table) {
+                $table->unique(['user_id', 'code']);
+            });
+        }
 
         // Data lama (sebelum ada pemilik) diberikan ke user pertama agar tidak hilang.
         $firstUserId = DB::table('users')->orderBy('id')->value('id');
@@ -46,21 +46,19 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('courses', function (Blueprint $table) {
-            $table->dropUnique(['user_id', 'code']);
-        });
+        if (Schema::hasColumn('courses', 'user_id')) {
+            $this->dropUniqueIndexOn(['user_id', 'code']);
 
-        Schema::table('courses', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('user_id');
-        });
+            Schema::table('courses', function (Blueprint $table) {
+                $table->dropConstrainedForeignId('user_id');
+            });
+        }
 
-        Schema::table('semesters', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('user_id');
-        });
-
-        Schema::table('courses', function (Blueprint $table) {
-            $table->unique('code');
-        });
+        if (Schema::hasColumn('semesters', 'user_id')) {
+            Schema::table('semesters', function (Blueprint $table) {
+                $table->dropConstrainedForeignId('user_id');
+            });
+        }
     }
 
     // Index unik global pada kolom code bisa saja tidak ada jika tabel courses
@@ -68,7 +66,29 @@ return new class extends Migration
     private function dropGlobalCodeUnique(): void
     {
         foreach (Schema::getIndexes('courses') as $index) {
-            if ($index['unique'] && !$index['primary'] && $index['columns'] === ['code']) {
+            if ($index['unique'] && ! $index['primary'] && $index['columns'] === ['code']) {
+                Schema::table('courses', function (Blueprint $table) use ($index) {
+                    $table->dropUnique($index['name']);
+                });
+            }
+        }
+    }
+
+    private function hasUniqueIndexOn(array $columns): bool
+    {
+        foreach (Schema::getIndexes('courses') as $index) {
+            if ($index['unique'] && ! $index['primary'] && $index['columns'] === $columns) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function dropUniqueIndexOn(array $columns): void
+    {
+        foreach (Schema::getIndexes('courses') as $index) {
+            if ($index['unique'] && ! $index['primary'] && $index['columns'] === $columns) {
                 Schema::table('courses', function (Blueprint $table) use ($index) {
                     $table->dropUnique($index['name']);
                 });

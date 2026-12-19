@@ -72,7 +72,12 @@ class AuthController extends Controller
                 'last_active_at' => now(),
             ]);
 
-            return redirect()->intended(route('dashboard'));
+            // Admin dan Super Admin diarahkan ke halaman Admin.
+            $target = Auth::user()->isAdmin()
+                ? route('admin.policies.page')
+                : route('dashboard');
+
+            return redirect()->intended($target);
         }
 
         return back()->withErrors([

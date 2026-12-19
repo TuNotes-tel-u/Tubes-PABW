@@ -1,14 +1,8 @@
 (function () {
-    const greeting = document.getElementById('greeting');
     const grid = document.getElementById('notesGrid');
     const searchForm = document.getElementById('dashboardSearchForm');
     const searchInput = document.getElementById('dashboardSearch');
     const tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-btn[data-sort]'));
-    const progressNumber = document.getElementById('progressNumber');
-    const progressFill = document.getElementById('progressFill');
-    const progressMessage = document.getElementById('progressMessage');
-
-    const userName = window.TUNOTES && window.TUNOTES.user ? window.TUNOTES.user.name : '';
     const params = new URLSearchParams(window.location.search);
 
     let sort = params.get('sort') || 'newest';
@@ -17,21 +11,6 @@
 
     if (['newest', 'popular', 'rating'].indexOf(sort) === -1) {
         sort = 'newest';
-    }
-
-    if (greeting) {
-        const hour = new Date().getHours();
-        let timeGreeting = 'Selamat malam';
-
-        if (hour < 11) {
-            timeGreeting = 'Selamat pagi';
-        } else if (hour < 15) {
-            timeGreeting = 'Selamat siang';
-        } else if (hour < 19) {
-            timeGreeting = 'Selamat sore';
-        }
-
-        greeting.textContent = timeGreeting + ', ' + userName + ' !';
     }
 
     if (searchInput) {
@@ -54,8 +33,7 @@
 
     function setState(message) {
         grid.innerHTML = '';
-        grid.appendChild(el('p', 'empty-state', message)).style.gridColumn = '1 / -1';
-        grid.lastChild.style.color = '#6b7280';
+        grid.appendChild(el('p', 'empty-state', message));
     }
 
     function formatDate(value) {
@@ -69,65 +47,52 @@
             return String(value);
         }
 
-        return date.toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'short',
+        return date.toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
             year: 'numeric',
         });
     }
 
-    function updateProgress(count) {
-        const percentage = Math.min(100, Math.round((count / 20) * 100));
-
-        if (progressNumber) {
-            progressNumber.textContent = count + '/20';
+    function badgeClassFor(type) {
+        if (type === 'PDF') {
+            return 'badge-pdf';
         }
 
-        if (progressFill) {
-            progressFill.style.width = percentage + '%';
+        if (type === 'PPT' || type === 'PPTX') {
+            return 'badge-ppt';
         }
 
-        if (progressMessage) {
-            progressMessage.textContent = count === 0
-                ? 'Belum ada catatan yang dibaca. Mulai jelajahi catatan!'
-                : 'Kamu sudah menyelesaikan ' + percentage + '% target belajar.';
-        }
+        return 'badge-doc';
     }
 
     function renderCard(note) {
         const card = el('article', 'note-card');
 
-        const header = el('div', 'card-header');
         const icon = el('div', 'card-icon');
-        icon.innerHTML = '<i class="ai-file"></i>';
-        const like = el('button', 'like-btn');
-        like.type = 'button';
-        like.setAttribute('aria-label', 'Favorit');
-        like.innerHTML = '<i class="ai-heart"></i>';
-        like.addEventListener('click', function () {
-            like.classList.toggle('active');
-        });
-        header.appendChild(icon);
-        header.appendChild(like);
+        icon.innerHTML = '<i class="ai-file" aria-hidden="true"></i>';
 
         const body = el('div', 'card-body');
         const link = document.createElement('a');
         link.href = '/notes/category/' + encodeURIComponent(note.category || 'TuNotes');
-        link.appendChild(el('h3', null, note.display_title || note.file_name || '-'));
+        link.appendChild(el('h3', null, note.course_name || note.display_title || note.file_name || '-'));
         body.appendChild(link);
-        body.appendChild(el('p', null, note.course_name || '-'));
-        body.appendChild(el('p', null, note.lecturer_name || 'Dosen tidak diketahui'));
+        body.appendChild(el('p', 'card-lecturer', note.lecturer_name || 'Dosen tidak diketahui'));
 
         const footer = el('div', 'card-footer');
-        const type = String(note.file_type || '-').toUpperCase();
-        footer.appendChild(el('span', 'badge-' + type.toLowerCase().replace(/[^a-z0-9_-]/g, ''), type));
+
         const rating = el('span', 'meta-item');
-        rating.innerHTML = '<i class="ai-star-fill"></i>';
-        rating.appendChild(document.createTextNode(Number(note.avg_rating || 0).toFixed(1)));
+        rating.innerHTML = '<i class="ai-star-fill" aria-hidden="true"></i>';
+        rating.appendChild(el('strong', null, Number(note.avg_rating || 0).toFixed(1)));
         footer.appendChild(rating);
+
+        footer.appendChild(el('span', 'meta-count', String(Number(note.rating_count || 0))));
         footer.appendChild(el('span', 'meta-date', formatDate(note.created_at)));
 
-        card.appendChild(header);
+        const type = String(note.file_type || '-').toUpperCase();
+        footer.appendChild(el('span', 'file-badge ' + badgeClassFor(type), type));
+
+        card.appendChild(icon);
         card.appendChild(body);
         card.appendChild(footer);
 
@@ -178,7 +143,6 @@
                 setState(query
                     ? 'Tidak ada catatan publik yang cocok dengan pencarian "' + query + '".'
                     : 'Belum ada catatan publik. Yuk upload catatan pertamamu!');
-                updateProgress(0);
 
                 return;
             }
@@ -186,15 +150,12 @@
             notes.forEach(function (note) {
                 grid.appendChild(renderCard(note));
             });
-
-            updateProgress(notes.length);
         } catch (error) {
             if (current !== requestId) {
                 return;
             }
 
             setState('Gagal memuat catatan. Silakan muat ulang halaman.');
-            updateProgress(0);
         }
     }
 
