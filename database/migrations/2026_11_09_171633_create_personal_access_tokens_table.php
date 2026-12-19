@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Tabel ini bisa sudah ada pada database lama dengan nama migrasi berbeda.
+        if (Schema::hasTable('personal_access_tokens')) {
+            return;
+        }
+
         Schema::create('personal_access_tokens', function (Blueprint $table) {
             $table->id();
             $table->morphs('tokenable');

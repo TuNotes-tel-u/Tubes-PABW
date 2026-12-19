@@ -12,16 +12,23 @@ class EnsureUserIsAdmin
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
+        $wantsJson = $request->is('api/*') || $request->expectsJson();
 
-        if (! $user || ! in_array($user->role, ['admin', 'super_admin'], true)) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+        if (! $user) {
+            return $wantsJson
+                ? response()->json(['status' => 'error', 'message' => 'Silakan login terlebih dahulu.'], 401)
+                : redirect()->route('login');
+        }
+
+        if (! $user->isAdmin()) {
+            if ($wantsJson) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Hanya admin yang boleh mengakses fitur ini.',
                 ], 403);
             }
 
-            abort(403, 'Hanya admin yang boleh mengakses halaman ini.');
+            abort(403, 'Halaman ini hanya dapat diakses oleh Admin.');
         }
 
         return $next($request);

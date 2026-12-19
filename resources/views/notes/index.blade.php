@@ -12,56 +12,13 @@
     <script src="https://unpkg.com/akar-icons-fonts"></script>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
 </head>
-<body>
+<body class="page-notes">
 
 <div class="app-container">
 
-    <aside class="sidebar">
-        <div class="sidebar__header">
-           <a href="{{ route('dashboard') }}" class="top-header__logo">
-             <img src="{{ asset('images/Logo-Tunotes.png') }}" alt="TuNotes Icon">
-            </a>
-        </div>
-
-        <nav class="main-nav">
-            <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="{{ route('dashboard') }}" class="nav-link"><i data-lucide="folder-dot" class="ai-home-alt1"></i> Home</a>
-                </li>
-                <li class="nav-item active">
-                    <a href="{{ route('notes.page') }}" class="nav-link"><i data-lucide="folder-dot" class="ai-file"></i> My Notes</a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link"><i data-lucide="folder-dot" class="ai-heart"></i> Favorit</a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('notes.upload') }}" class="nav-link"><i data-lucide="folder-dot" class="ai-cloud-upload"></i> Upload Notes</a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link"><i data-lucide="folder-dot" class="fi fi-rr-robot"></i> Notes AI</a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('readings.index') }}" class="nav-link"><i data-lucide="folder-dot" class="ai-folder"></i> Notes Read</a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('study-list.page') }}" class="nav-link"><i data-lucide="folder-dot" class="ai-schedule"></i> Study List</a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link"><i data-lucide="folder-dot" class="ai-person"></i>Profil</a>
-                </li>
-            </ul>
-        </nav>
-
-        <div class="sidebar__footer">
-            <a href="{{ route('logout') }}" class="btn-logout"
-               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                <i class="ai-sign-out"></i>
-                <span>Logout</span>
-            </a>
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">@csrf</form>
-        </div>
-    </aside>
+    @include('partials.sidebar')
 
     <div class="main-content">
 
@@ -75,9 +32,9 @@
                     <i class="ai-bell"></i>
                     <span class="badge" data-notif-badge>2</span>
                 </button>
-                <button class="btn--icon">
+                <button class="btn--icon" type="button" title="Pesan" aria-label="Pesan" data-guide-trigger>
                   <i class="ai-envelope"></i>
-                    <span class="badge" data-message-badge>3</span>
+                    <span class="badge" data-message-badge hidden></span>
                 </button>
                 <button class="user-profile">
                     <img src="{{ Auth::user()->avatar_url ? asset(Auth::user()->avatar_url) : asset('images/user1.png') }}" alt="" class="avatar" data-user-avatar>
@@ -119,5 +76,6 @@
 <script src="{{ asset('js/study-modal.js') }}"></script>
 <script src="{{ asset('js/user-header.js') }}"></script>
 <script src="{{ asset('js/my-notes.js') }}"></script>
+@include('partials.user-guide')
 </body>
 </html>

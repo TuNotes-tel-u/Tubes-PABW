@@ -126,5 +126,6 @@
     <script src="{{ asset('js/study-modal.js') }}"></script>
     <script src="{{ asset('js/user-header.js') }}"></script>
     <script src="{{ asset('js/update-notes.js') }}"></script>
+    @include('partials.user-guide')
 </body>
 </html>

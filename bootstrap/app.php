@@ -38,9 +38,17 @@ return Application::configure(basePath: dirname(__DIR__))
         // 404 untuk API harus JSON. Pesan dibuat umum karena dipakai semua modul API.
         $exceptions->render(function (NotFoundHttpException|ModelNotFoundException $e, Request $request) {
             if ($request->is('api/*') || $request->wantsJson()) {
+                $missingModel = $e instanceof ModelNotFoundException
+                    ? $e->getModel()
+                    : ($e->getPrevious() instanceof ModelNotFoundException ? $e->getPrevious()->getModel() : null);
+
+                $message = $missingModel === \App\Models\Policy::class
+                    ? 'Panduan & Kebijakan tidak ditemukan.'
+                    : 'Data tidak ditemukan.';
+
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Data tidak ditemukan.',
+                    'message' => $message,
                 ], 404, [], JSON_UNESCAPED_SLASHES);
             }
         });

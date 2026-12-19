@@ -9,9 +9,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('course_entries', function (Blueprint $table) {
+        // Tipe kolom user harus sama dengan users.id (di database lama users.id = INT UNSIGNED)
+        $usesBigInt = str_contains(strtolower((string) Schema::getColumnType('users', 'id')), 'big');
+        Schema::create('course_entries', function (Blueprint $table) use ($usesBigInt) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $usesBigInt ? $table->unsignedBigInteger('user_id') : $table->unsignedInteger('user_id');
+            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
             $table->foreignId('course_id')->constrained()->cascadeOnDelete();
             $table->string('type', 20); // note | homework
             $table->string('title', 150);

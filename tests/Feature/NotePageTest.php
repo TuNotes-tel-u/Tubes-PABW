@@ -30,7 +30,7 @@ class NotePageTest extends TestCase
 
         $this->actingAs($user)->get('/dashboard')
             ->assertOk()
-            ->assertSee('Catatan Sorting');
+            ->assertSee('Total Catatan'); // daftar catatan di Home dimuat lewat JavaScript
 
         $this->actingAs($user)->get('/notes')
             ->assertOk()
@@ -42,7 +42,7 @@ class NotePageTest extends TestCase
 
         $this->actingAs($user)->get('/notes/category/Kuliah')
             ->assertOk()
-            ->assertSee('Catatan Sorting');
+            ->assertSee('Kuliah'); // daftar catatan kategori dimuat lewat JavaScript
 
         $this->actingAs($user)->get('/notes/' . $note->id . '/edit')
             ->assertOk()

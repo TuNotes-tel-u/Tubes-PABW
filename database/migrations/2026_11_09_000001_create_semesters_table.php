@@ -11,6 +11,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Tabel semesters bisa saja sudah dibuat modul lain pada database lama.
+        if (Schema::hasTable('semesters')) {
+            return;
+        }
+
         Schema::create('semesters', function (Blueprint $table) {
             $table->id();
             $table->string('nama', 50);

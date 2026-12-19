@@ -94,5 +94,6 @@
     <script src="{{ asset('js/api.js') }}"></script>
     <script src="{{ asset('js/study-modal.js') }}"></script>
     <script src="{{ asset('js/detail-my-notes.js') }}"></script>
+    @include('partials.user-guide')
 </body>
 </html>

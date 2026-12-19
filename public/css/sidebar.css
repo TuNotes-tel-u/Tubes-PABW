@@ -1,0 +1,201 @@
+/* Sidebar bersama untuk semua halaman user TuNotes.
+   Acuan: sidebar halaman Home (dashboard). */
+.app-sidebar {
+    box-sizing: border-box;
+    width: 256px;
+    flex: 0 0 256px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px;
+    background-color: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    overflow-y: auto;
+    font-family: "Inter", Helvetica, sans-serif;
+}
+
+.app-sidebar *,
+.app-sidebar *::before,
+.app-sidebar *::after {
+    box-sizing: border-box;
+}
+
+.app-sidebar__brand {
+    display: flex;
+    align-items: center;
+    padding-bottom: 28px;
+}
+
+.app-sidebar__logo {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.app-sidebar__logo img {
+    display: block;
+    width: 150px;
+    height: auto;
+}
+
+.app-sidebar__nav {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.app-sidebar__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.app-sidebar__link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #4b5563;
+    font-family: "Inter", Helvetica, sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.2;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.app-sidebar__link:hover {
+    background-color: #f3f4f6;
+    color: #4b5563;
+}
+
+.app-sidebar__link.is-active {
+    background-color: #3b82f61a;
+    color: #3b82f6;
+}
+
+.app-sidebar__link i {
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+    text-align: center;
+}
+
+.app-sidebar__footer {
+    padding-top: 16px;
+}
+
+.app-sidebar__logout {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #dc2626;
+    font-family: "Inter", Helvetica, sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.app-sidebar__logout:hover {
+    background-color: #fee2e2;
+}
+
+.app-sidebar__logout i {
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+    text-align: center;
+}
+
+/* Halaman Home: sidebar dan konten memakai grid yang sama dengan halaman lain. */
+.page-dashboard .app-container {
+    display: grid;
+    grid-template-columns: 256px 1fr;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.page-dashboard .app-sidebar {
+    height: 100vh;
+}
+
+.page-dashboard .main-content {
+    margin-left: 0;
+    min-width: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+/* Halaman Study List: sidebar dan konten memakai grid yang sama dengan halaman lain. */
+.page-study-list .app-container {
+    display: grid;
+    grid-template-columns: 256px 1fr;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.page-study-list .app-sidebar {
+    height: 100vh;
+}
+
+.page-study-list .main-content {
+    margin-left: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+/* Halaman Upload Notes dan Panduan & Kebijakan: sidebar tetap menempel saat scroll. */
+.page-upload .app-container,
+.page-policies .app-container {
+    display: flex;
+    align-items: flex-start;
+}
+
+.page-upload .app-sidebar,
+.page-policies .app-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.page-upload .main-content-area {
+    margin-left: 0;
+    min-width: 0;
+}
+
+.page-policies .main-content {
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .page-study-list .app-container,
+    .page-dashboard .app-container {
+        grid-template-columns: 210px 1fr;
+    }
+
+    .app-sidebar {
+        width: 210px;
+        flex-basis: 210px;
+        padding: 16px;
+    }
+}

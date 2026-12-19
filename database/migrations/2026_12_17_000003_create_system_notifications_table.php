@@ -10,9 +10,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('system_notifications', function (Blueprint $table) {
+        // Tipe kolom user harus sama dengan users.id (di database lama users.id = INT UNSIGNED)
+        $usesBigInt = str_contains(strtolower((string) Schema::getColumnType('users', 'id')), 'big');
+        Schema::create('system_notifications', function (Blueprint $table) use ($usesBigInt) {
             $table->id();
-            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $usesBigInt ? $table->unsignedBigInteger('created_by')->nullable() : $table->unsignedInteger('created_by')->nullable();
+            $table->foreign('created_by')->references('id')->on('users')->nullOnDelete();
             $table->string('title', 150);
             $table->text('message');
             $table->string('type', 30)->default('info'); // pemeliharaan | info | akademik
